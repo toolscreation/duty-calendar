@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>輪班與用餐月曆</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--tx:#222;--mu:#777;--bd:#e2e0d8;--ac:#2d6a4f;--bl:88%;--tl:25%;
+color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181a;--card:#222426;--tx:#eee;--mu:#9a9a9a;--bd:#38393c;--ac:#74c69d;--bl:28%;--tl:85%;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17181a;--card:#222426;--tx:#eee;--mu:#9a9a9a;--bd:#38393c;--ac:#74c69d;--bl:28%;--tl:85%;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+.w{max-width:760px;margin:0 auto;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:20px;margin:4px 0 12px}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.nav b{font-size:18px}
+button,input{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 12px}
+button{cursor:pointer}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:0;padding:0 1px 1px 0}
+.h{text-align:center;color:var(--mu);font-size:12px;padding:2px 0}
+.c{min-height:100px;background:var(--card);border:1px solid var(--bd);border-radius:0;margin:0 -1px -1px 0;position:relative;padding:4px;cursor:pointer;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.c.sel{outline:2px solid var(--ac);outline-offset:-2px;z-index:2}.c.today .d{font-weight:700;text-decoration:underline;text-decoration-color:var(--ac);text-decoration-thickness:2px;text-underline-offset:3px}
+.c.e{visibility:hidden}
+.d{font-size:12px;color:var(--mu)}
+.b{font-size:12px;border-radius:4px;padding:0 4px;display:inline-block;width:fit-content;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:hsl(var(--h) 70% var(--bl));color:hsl(var(--h) 60% var(--tl))}
+.b.big{font-size:14px;padding:4px 10px;border-radius:8px}
+.m{font-size:11px;color:var(--mu);line-height:1.3;word-break:break-all}
+.p{margin-top:14px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
+.p h2{font-size:16px;margin:0 0 8px}
+.r{margin:10px 0}.r>span{display:block;font-size:13px;color:var(--mu);margin-bottom:4px}
+.ch{display:flex;flex-wrap:wrap;gap:6px}
+.ch button.on.sh{background:hsl(var(--h) 60% 40%);border-color:transparent}
+.sum{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--mu)}
+.sum i{font-style:normal;background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:2px 8px}
+.ft{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.row{display:flex;gap:6px;margin:6px 0;align-items:center}
+.row input{flex:1;min-width:0}
+.dot{width:28px;height:28px;padding:0;border-radius:50%;background:hsl(var(--h) 65% 50%);border:2px solid var(--bd)}
+.hint{font-size:12px;color:var(--mu);margin:2px 0 0}
+.hide{display:none}
+@media(max-width:480px){.c{min-height:88px}.m{font-size:10px}}
+.b{display:block;margin-top:1px}
+.ch button{border:1px solid var(--bd)}.ch button.on{outline:3px solid var(--ac);outline-offset:1px;border-color:var(--ac)}
+.opt{margin:8px 0;padding:8px;border:1px solid var(--bd);border-radius:8px}
+.opt .nm{width:100%;margin-bottom:6px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ctl label{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--mu)}
+.ctl input[type=color]{width:36px;height:28px;padding:1px;border-radius:6px}
+select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:3px 4px}
+.sum{flex-direction:column;gap:6px}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.grp>b{color:var(--tx);font-size:13px;margin-right:4px}
+.ttl{font-weight:600}
+textarea{width:100%;margin-top:8px;font:12px/1.4 ui-monospace,monospace;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px}
+:root{--red:#d92d20}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--red:#f87171}}
+:root[data-theme="dark"]{--red:#f87171}
+.c.hol{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);z-index:1}
+.c.red .d{color:var(--red);font-weight:600}
+.hn{font-size:10px;font-weight:400;word-break:break-all}
+#tip{position:absolute;z-index:50;display:none;background:var(--red);color:#fff;font-size:13px;padding:4px 10px;border-radius:6px;pointer-events:none;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 8px}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+#ov.hide{display:none}
+.ovc{background:var(--card);border-radius:12px;padding:12px;max-width:96vw;max-height:94vh;overflow:auto;text-align:center}
+.ovc img{max-width:100%;max-height:68vh;display:block;margin:0 auto 8px;border:1px solid var(--bd)}
+.sum i{display:inline-flex;align-items:center;gap:6px}
+.sum .b{display:inline-block;margin:0}
+.gc{display:inline-flex;align-items:center;gap:4px;font-size:13px}.gc input{width:auto;padding:0}
+.cb{border-top:1px solid var(--bd);padding-top:8px}
+.sum i.gi{font-weight:600;color:var(--tx)}
+#pn{position:fixed;left:max(0px,calc(50% - 380px));right:max(0px,calc(50% - 380px));bottom:0;z-index:40;margin:0;border-radius:14px 14px 0 0;max-height:46vh;overflow:auto;box-shadow:0 -4px 16px rgba(0,0,0,.2);padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.ph h2{margin:0!important}
+.fold{padding:4px 10px;flex:none}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="top"><h1>🗓️ 輪班與用餐月曆</h1><button id="cfgb">⚙️ 自訂選項</button></div>
+<div class="p hide" id="cfg"></div>
+<div class="hint" style="margin:0 0 6px">點選任一日期，畫面下方會彈出視窗讓你設定當天內容。</div>
+<div class="tools"><button id="dl">🖼️ 預覽／下載本月月曆圖片</button><span class="hint" id="dlm"></span></div>
+<div id="ov" class="hide"><div class="ovc"><img alt="月曆圖片"><p class="hint" id="ovh"></p><div class="ft" style="justify-content:center"><button id="ovd" class="on">⬇️ 下載圖片</button><button id="ovx">關閉</button></div></div></div>
+<div class="nav"><button id="pv">‹ 上月</button><b id="ti"></b><button id="nx">下月 ›</button></div>
+<div class="g" id="g"></div>
+<div class="sum" id="sm"></div>
+<div class="p hide" id="pn"></div>
+</div>
+<script>
+const HOL={
+'2026-01-01':'一月一日','2026-02-17':'農曆年初一','2026-02-18':'農曆年初二','2026-02-19':'農曆年初三','2026-04-03':'耶穌受難節','2026-04-04':'耶穌受難節翌日','2026-04-06':'清明節翌日','2026-04-07':'復活節星期一翌日','2026-05-01':'勞動節','2026-05-25':'佛誕翌日','2026-06-19':'端午節','2026-07-01':'特區成立紀念日','2026-09-26':'中秋節翌日','2026-10-01':'國慶日','2026-10-19':'重陽節翌日','2026-12-25':'聖誕節','2026-12-26':'聖誕節後第一個周日',
+'2027-01-01':'一月一日','2027-02-06':'農曆年初一','2027-02-08':'農曆年初三','2027-02-09':'農曆年初四（補假）','2027-03-26':'耶穌受難節','2027-03-27':'耶穌受難節翌日','2027-03-29':'復活節星期一','2027-04-05':'清明節','2027-05-01':'勞動節','2027-05-13':'佛誕','2027-06-09':'端午節','2027-07-01':'特區成立紀念日','2027-09-16':'中秋節翌日','2027-10-01':'國慶日','2027-10-08':'重陽節','2027-12-25':'聖誕節','2027-12-27':'聖誕節後第一個周日'};
+const PAL=[['#dbeafe','#1e40af'],['#fef3c7','#92400e'],['#ede9fe','#5b21b6'],['#cffafe','#155e75'],['#d1fae5','#065f46'],['#fee2e2','#991b1b'],['#fce7f3','#9d174d'],['#c7d2fe','#312e81']];
+const NEU=['#f1f0ea','#444444'],SIZES=[9,10,11,12,13,14,16,18,20],NAT=['s','p','b'];
+const uid=()=>Math.random().toString(36).slice(2,8);
+const mk=(n,c,fs)=>({id:uid(),n,bg:c[0],fg:c[1],fs:fs||(c===NEU?11:12)});
+function defaults(){
+ const A=['A1','A2','a&'].map(n=>mk(n,PAL[0])),P=['P1','P2','P3'].map(n=>mk(n,PAL[1])),N=mk('N',PAL[2]),D=mk('D4',PAL[3]),O=['O','PH','SH','AL'].map(n=>mk(n,PAL[4])),ids=a=>a.map(x=>x.id),gp=(n,i)=>({id:uid(),n,ids:i});
+ return{cats:[{id:'s',title:'更份',opts:[...A,...P,N,D,...O],groups:[gp('早更',ids(A)),gp('午更',ids(P)),gp('夜更',[N.id]),gp('日更',[D.id]),gp('放假',ids(O))]},
+  {id:'p',title:'吃飯地點',opts:['家裡','公司','外食','外送'].map(n=>mk(n,NEU)),groups:[]},
+  {id:'b',title:'帶飯方式',opts:['自帶便當','不帶','買現成'].map(n=>mk(n,NEU)),groups:[]}]}}
+let cfg=defaults(),data={},cur=new Date(),sel=null,showCfg=false;cur.setDate(1);
+const cat=id=>cfg.cats.find(k=>k.id===id),find=(c,o)=>{const k=cat(c);return k&&k.opts.find(x=>x.id===o)};
+function clean(){Object.values(data).forEach(v=>Object.keys(v).forEach(k=>{if(!find(k,v[k]))delete v[k]}))}
+function norm(c){
+ if(!c.cats){const T0={s:'更份',p:'吃飯地點',b:'帶飯方式'};c.cats=NAT.map(id=>({id,title:(c.titles&&c.titles[id])||T0[id],opts:c[id]||[],groups:[]}))}
+ c.cats.forEach(k=>{k.title=String(k.title||'');k.opts=k.opts||[];k.groups=k.groups||[];
+  k.opts.forEach(o=>{o.id=o.id||uid();o.n=String(o.n||'');o.bg=o.bg||NEU[0];o.fg=o.fg||NEU[1];o.fs=+o.fs||(k.id==='s'?12:11)});
+  k.groups.forEach(g=>{g.id=g.id||uid();g.n=String(g.n||'');g.ids=(g.ids||[]).filter(i=>k.opts.some(o=>o.id===i))})});
+ const s0=c.cats.find(k=>k.id==='s');
+ if(s0&&s0.opts.map(o=>o.n).join()==='早班,中班,晚班,夜班,休假'){const d=defaults().cats[0];s0.opts=d.opts;s0.groups=d.groups}
+ return{cats:c.cats}}
+try{const x=JSON.parse(localStorage.getItem('shiftmeal2')||'null');if(x&&x.cfg){cfg=norm(x.cfg);data=x.data||{};clean()}}catch(e){}
+const save=()=>{try{localStorage.setItem('shiftmeal2',JSON.stringify({cfg,data}))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sty=o=>'background:'+o.bg+';color:'+o.fg+';font-size:'+o.fs+'px';
+const bd=o=>'<span class="b" style="'+sty(o)+'">'+esc(o.n)+'</span>';
+const key=(y,m,d)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+const today=new Date(),tk=key(today.getFullYear(),today.getMonth(),today.getDate()),WD='日一二三四五六';
+function render(){
+ const y=cur.getFullYear(),m=cur.getMonth();
+ ti.textContent=y+' 年 '+(m+1)+' 月';
+ let h='';WD.split('').forEach(w=>h+='<div class="h">'+w+'</div>');
+ const f=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),C={};cfg.cats.forEach(k=>C[k.id]={});
+ for(let i=0;i<f;i++)h+='<div class="c e"></div>';
+ for(let d=1;d<=n;d++){
+  const k=key(y,m,d),v=data[k]||{},on=true,isH=!!HOL[k],hn=on&&isH?HOL[k]:'',sun=new Date(y,m,d).getDay()===0;
+  h+='<div class="c'+(k===sel?' sel':'')+(k===tk?' today':'')+(hn?' hol':'')+(sun||isH?' red':'')+'" data-k="'+k+'"'+(hn?' data-h="'+hn+'"':'')+'><div class="d">'+d+'</div>'
+   +cfg.cats.map(kt=>{const o=find(kt.id,v[kt.id]);if(o)C[kt.id][o.id]=(C[kt.id][o.id]||0)+1;return o?bd(o):''}).join('')+'</div>';
+ }
+ g.innerHTML=h;
+ sm.innerHTML=cfg.cats.filter(k=>k.opts.length).map(k=>'<div class="grp"><b>'+esc(k.title)+'</b>'+k.opts.map(o=>'<i>'+bd(o)+' '+(C[k.id][o.id]||0)+' 天</i>').join('')+'</div>'
+  +(k.groups.length?'<div class="grp"><b>'+esc(k.title)+'・分組</b>'+k.groups.map(q=>'<i class="gi">'+esc(q.n)+' '+q.ids.reduce((a,i)=>a+(C[k.id][i]||0),0)+' 天</i>').join('')+'</div>':'')).join('');
+ g.querySelectorAll('.c[data-k]').forEach(c=>{
+  c.onclick=()=>{const k=c.dataset.k;sel=k;render();const nc=g.querySelector('[data-k="'+k+'"]');if(nc){const r=nc.getBoundingClientRect(),lim=innerHeight-pn.offsetHeight-8;if(r.bottom>lim)scrollBy(0,r.bottom-lim)}if(nc&&nc.dataset.h){showTip(nc,nc.dataset.h);clearTimeout(tt);tt=setTimeout(hideTip,2500)}};
+  if(c.dataset.h){c.onmouseenter=()=>{clearTimeout(tt);showTip(c,c.dataset.h)};c.onmouseleave=hideTip}});
+ panel();
+}
+function chips(k,val){
+ if(!k.opts.length)return '<div class="hint">尚未有選項，請到「⚙️ 自訂選項」新增。</div>';
+ return '<div class="ch">'+k.opts.map(o=>'<button class="'+(val===o.id?'on':'')+'" style="'+sty(o)+'" data-f="'+k.id+'" data-v="'+o.id+'">'+esc(o.n)+'</button>').join('')+'</div>';
+}
+function panel(){
+ if(!sel){pn.classList.add('hide');document.body.style.paddingBottom='';return}
+ const st=pn.scrollTop,v=data[sel]||{},dt=new Date(sel+'T00:00:00'),w=WD[dt.getDay()];
+ pn.classList.remove('hide');
+ pn.innerHTML='<div class="ph"><h2>'+(dt.getMonth()+1)+' 月 '+dt.getDate()+' 日（週'+w+'）'+'</h2><div><button id="cl">清除這天</button> <button id="cx">✕ 關閉</button></div></div>'
+  +cfg.cats.map(k=>'<div class="r"><span>'+esc(k.title)+'</span>'+chips(k,v[k.id])+'</div>').join('');
+ pn.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
+  const o=data[sel]||(data[sel]={});o[b.dataset.f]=o[b.dataset.f]===b.dataset.v?undefined:b.dataset.v;save();render()});
+ cl.onclick=()=>{delete data[sel];save();render()};
+ cx.onclick=()=>{sel=null;render()};
+ pn.scrollTop=st;document.body.style.paddingBottom=pn.offsetHeight+'px';
+}
+const fold={};
+function cfgPanel(){
+ cfg_.classList.toggle('hide',!showCfg);cfgb.textContent=showCfg?'✕ 關閉設定':'⚙️ 自訂選項';
+ if(!showCfg)return;
+ let h='<h2>自訂選項</h2><div class="hint">每個分類可自訂標題、選項（名稱、底色、字色、字體大小）與統計分組。刪除選項時，已用到它的日子會一併清除該項。</div><div class="ft"><button id="fa">全部摺疊</button><button id="fe">全部展開</button></div>';
+ cfg.cats.forEach(k=>{const nat=NAT.includes(k.id);
+  h+='<div class="r cb"><div class="row"><button class="fold" data-fold="'+k.id+'" title="摺疊／展開">'+(fold[k.id]?'▸':'▾')+'</button><input class="ttl" value="'+esc(k.title)+'" data-ti="'+k.id+'" maxlength="10" title="分類標題">'+(nat?'':'<button data-dc="'+k.id+'">刪除此分類</button>')+'</div><div class="cbody'+(fold[k.id]?' hide':'')+'">';
+  k.opts.forEach(o=>{h+='<div class="opt"><input class="nm" style="'+sty(o)+'" value="'+esc(o.n)+'" data-k="n" data-t="'+k.id+'" data-id="'+o.id+'" maxlength="12">'
+   +'<div class="ctl"><label>底色<input type="color" value="'+o.bg+'" data-k="bg" data-t="'+k.id+'" data-id="'+o.id+'"></label>'
+   +'<label>字色<input type="color" value="'+o.fg+'" data-k="fg" data-t="'+k.id+'" data-id="'+o.id+'"></label>'
+   +'<label>大小<select data-k="fs" data-t="'+k.id+'" data-id="'+o.id+'">'+SIZES.map(z=>'<option value="'+z+'"'+(z==o.fs?' selected':'')+'>'+z+'</option>').join('')+'</select></label>'
+   +'<button data-d="'+k.id+'" data-id="'+o.id+'">刪除</button></div></div>'});
+  h+='<div class="row"><input placeholder="新增「'+esc(k.title)+'」的選項…" id="new_'+k.id+'" maxlength="12"><button data-a="'+k.id+'">＋ 新增</button></div>'
+   +'<span style="margin-top:10px">統計分組（把多個選項合併統計，例如早更）</span>';
+  k.groups.forEach(q=>{h+='<div class="opt"><div class="row"><input value="'+esc(q.n)+'" data-gn="'+k.id+'" data-id="'+q.id+'" maxlength="10"><button data-gd="'+k.id+'" data-id="'+q.id+'">刪除分組</button></div><div class="ch">'
+   +k.opts.map(o=>'<label class="gc"><input type="checkbox" data-gc="'+k.id+'" data-g="'+q.id+'" data-id="'+o.id+'"'+(q.ids.includes(o.id)?' checked':'')+'>'+esc(o.n)+'</label>').join('')+'</div></div>'});
+  h+='<div class="row"><input placeholder="新增分組名稱…" id="ng_'+k.id+'" maxlength="10"><button data-ga="'+k.id+'">＋ 新增分組</button></div></div></div>'});
+ h+='<div class="r cb"><span>新增自訂分類（例如：心情、運動）</span><div class="row"><input id="newcat" placeholder="分類名稱…" maxlength="10"><button id="addcat">＋ 新增分類</button></div></div>'
+  +'<div class="r cb"><span>匯出／匯入設定</span><label class="hint"><input type="checkbox" id="incd"> 同時包含已排好的日期資料</label>'
+  +'<div class="ft"><button id="cp">📋 複製設定文字</button><button id="ps">📥 從剪貼簿貼上並載入</button></div>'
+  +'<textarea id="tx" rows="5" placeholder="複製後的文字會出現在這裡；要載入時，把之前複製的文字貼到這裡，再按「載入文字框內容」"></textarea>'
+  +'<div class="ft"><button id="ld">載入文字框內容</button></div><div class="hint" id="msg"></div></div>'
+  +'<div class="ft"><button id="rst">還原預設選項</button><button id="cfx" class="on">✕ 關閉設定</button></div>';
+ cfg_.innerHTML=h;
+ const q=(sel,fn)=>cfg_.querySelectorAll(sel).forEach(fn),again=()=>{save();cfgPanel();render()};
+ q('[data-k]',i=>{const upd=()=>{const o=find(i.dataset.t,i.dataset.id);o[i.dataset.k]=i.dataset.k==='fs'?+i.value:i.value;i.closest('.opt').querySelector('.nm').style.cssText=sty(o);save();render()};i.oninput=upd;i.onchange=upd});
+ q('[data-fold]',b=>b.onclick=()=>{const id=b.dataset.fold;fold[id]=!fold[id];b.closest('.cb').querySelector('.cbody').classList.toggle('hide',fold[id]);b.textContent=fold[id]?'▸':'▾'});
+ fa.onclick=()=>{cfg.cats.forEach(k=>fold[k.id]=true);cfgPanel()};fe.onclick=()=>{cfg.cats.forEach(k=>fold[k.id]=false);cfgPanel()};
+ q('[data-ti]',i=>i.oninput=()=>{cat(i.dataset.ti).title=i.value;save();render()});
+ q('[data-dc]',b=>b.onclick=()=>{if(confirm('刪除這個分類及其所有設定？')){cfg.cats=cfg.cats.filter(k=>k.id!==b.dataset.dc);clean();again()}});
+ q('[data-d]',b=>b.onclick=()=>{const k=cat(b.dataset.d),id=b.dataset.id;k.opts=k.opts.filter(o=>o.id!==id);k.groups.forEach(x=>x.ids=x.ids.filter(i=>i!==id));clean();again()});
+ q('[data-a]',b=>{const k=cat(b.dataset.a),inp=document.getElementById('new_'+k.id);
+  const add=()=>{const n=inp.value.trim();if(!n)return;const c=(k.id==='p'||k.id==='b')?NEU:PAL[k.opts.length%PAL.length];k.opts.push(mk(n,c));again();document.getElementById('new_'+k.id).focus()};
+  b.onclick=add;inp.onkeydown=e=>{if(e.key==='Enter')add()}});
+ q('[data-gn]',i=>i.oninput=()=>{cat(i.dataset.gn).groups.find(x=>x.id===i.dataset.id).n=i.value;save();render()});
+ q('[data-gd]',b=>b.onclick=()=>{const k=cat(b.dataset.gd);k.groups=k.groups.filter(x=>x.id!==b.dataset.id);again()});
+ q('[data-gc]',i=>i.onchange=()=>{const x=cat(i.dataset.gc).groups.find(z=>z.id===i.dataset.g),id=i.dataset.id;x.ids=i.checked?[...new Set([...x.ids,id])]:x.ids.filter(z=>z!==id);save();render()});
+ q('[data-ga]',b=>{const k=cat(b.dataset.ga),inp=document.getElementById('ng_'+k.id);
+  const add=()=>{const n=inp.value.trim();if(!n)return;k.groups.push({id:uid(),n,ids:[]});again()};b.onclick=add;inp.onkeydown=e=>{if(e.key==='Enter')add()}});
+ const addC=()=>{const n=newcat.value.trim();if(!n)return;cfg.cats.push({id:uid(),title:n,opts:[],groups:[]});again()};
+ addcat.onclick=addC;newcat.onkeydown=e=>{if(e.key==='Enter')addC()};
+ const TAG='輪班月曆設定v2';
+ const exportText=()=>TAG+'\n'+JSON.stringify(incd.checked?{cfg,data}:{cfg});
+ const importText=t=>{const i=t.indexOf('{');if(i<0)throw 0;const o=JSON.parse(t.slice(i)),c=o.cfg;
+  if(!c||!(Array.isArray(c.cats)||NAT.every(k=>Array.isArray(c[k]))))throw 0;
+  cfg=norm(c);if(o.data&&typeof o.data==='object')data=o.data;clean()};
+ const doLoad=()=>{try{importText(tx.value);save();cfgPanel();render();msg.textContent='✅ 已載入你的設定。'}catch(e){msg.textContent='❌ 文字格式不正確，請確認是完整複製的設定文字。'}};
+ cp.onclick=async()=>{tx.value=exportText();tx.select();let ok=false;
+  try{await navigator.clipboard.writeText(tx.value);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(e2){}}
+  msg.textContent=ok?'✅ 已複製，可貼到任何地方保存。':'請在上面文字框全選後手動複製。'};
+ ps.onclick=async()=>{try{tx.value=await navigator.clipboard.readText();doLoad()}catch(e){msg.textContent='瀏覽器不允許自動讀取剪貼簿，請把文字貼到上面文字框，再按「載入文字框內容」。'}};
+ ld.onclick=doLoad;
+ cfx.onclick=()=>{showCfg=false;cfgPanel();scrollTo({top:0,behavior:'smooth'})};
+ rst.onclick=()=>{if(confirm('還原為預設選項？已選的設定會被清除。')){cfg=defaults();data={};again()}};
+}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function drawMonth(){
+ const y=cur.getFullYear(),m=cur.getMonth(),W=1120,pad=24,SC=2,K=1.4,FF=getComputedStyle(document.body).fontFamily,RED='#d92d20',
+  f0=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),rows=Math.ceil((f0+n)/7),cw=(W-pad*2)/7,top=pad+54,hdr=38,gt=top+hdr,
+  c0=document.createElement('canvas').getContext('2d'),C={};
+ cfg.cats.forEach(k=>C[k.id]={});
+ const dayOpts=d=>{const v=data[key(y,m,d)]||{};return cfg.cats.map(k=>find(k.id,v[k.id])).filter(Boolean)};
+ for(let d=1;d<=n;d++)dayOpts(d).forEach(o=>{cfg.cats.forEach(k=>{if(k.opts.includes(o))C[k.id][o.id]=(C[k.id][o.id]||0)+1})});
+ const fit=(c,t,fs,mw,wt)=>{let f=fs;for(;;){c.font=wt+' '+f+'px '+FF;if(c.measureText(t).width<=mw||f<=8)break;f--}return f};
+ const bdg=(c,t,o,x,yy,mw,cap)=>{const f=fit(c,t,Math.min(Math.round(o.fs*K),cap||99),mw-14,'600'),w=Math.min(mw,c.measureText(t).width+14),h=f+12;
+  return{w,h,draw(){rr(c,x,yy,w,h,6);c.fillStyle=o.bg;c.fill();c.fillStyle=o.fg;c.textBaseline='middle';c.textAlign='left';c.font='600 '+f+'px '+FF;c.fillText(t,x+7,yy+h/2+1)}}};
+ const sum=(c,draw,y0)=>{let yy=y0;
+  cfg.cats.filter(k=>k.opts.length).forEach(k=>{
+   const lists=[[k.title,k.opts.map(o=>({t:o.n+' '+(C[k.id][o.id]||0)+' 天',o}))]];
+   if(k.groups.length)lists.push([k.title+'・分組',k.groups.map(q=>({t:q.n+' '+q.ids.reduce((a,i)=>a+(C[k.id][i]||0),0)+' 天',o:{fs:11,bg:'#f1f0ea',fg:'#444444'}}))]);
+   lists.forEach(([title,items])=>{c.font='700 18px '+FF;const x0=pad+c.measureText(title).width+16;let x=x0,ly=yy;
+    if(draw){c.fillStyle='#222';c.textBaseline='middle';c.textAlign='left';c.fillText(title,pad,ly+15)}
+    items.forEach(it=>{let b=bdg(c,it.t,it.o,x,ly,W-pad-x,15);if(x+b.w>W-pad&&x>x0){x=x0;ly+=40;b=bdg(c,it.t,it.o,x,ly,W-pad-x,15)}if(draw)b.draw();x+=b.w+10});
+    yy=ly+44})});
+  return yy};
+ const rowY=[gt];
+ for(let r=0;r<rows;r++){let need=132;for(let col=0;col<7;col++){const d=r*7+col-f0+1;if(d<1||d>n)continue;let hh=40;dayOpts(d).forEach(o=>{hh+=bdg(c0,o.n,o,0,0,cw-14).h+4});need=Math.max(need,hh+6)}rowY[r+1]=rowY[r]+need}
+ const gb=rowY[rows],H=Math.ceil(sum(c0,false,gb+26)+pad-14);
+ const cv=document.createElement('canvas');cv.width=W*SC;cv.height=H*SC;const c=cv.getContext('2d');c.scale(SC,SC);
+ c.fillStyle='#fff';c.fillRect(0,0,W,H);
+ c.fillStyle='#222';c.font='700 34px '+FF;c.textBaseline='alphabetic';c.textAlign='left';c.fillText(y+' 年 '+(m+1)+' 月',pad,pad+36);
+ c.textBaseline='middle';
+ for(let i=0;i<7;i++){const x=pad+i*cw;c.fillStyle='#f4f3ee';c.fillRect(x,top,cw,hdr);c.strokeStyle='#d9d6cc';c.lineWidth=1;c.strokeRect(x+.5,top+.5,cw-1,hdr-1);
+  c.fillStyle=i===0?RED:'#777';c.font='600 16px '+FF;c.textAlign='center';c.fillText('週'+WD[i],x+cw/2,top+hdr/2)}
+ c.textAlign='left';
+ for(let i=0;i<rows*7;i++){const r=Math.floor(i/7),x=pad+(i%7)*cw,yy=rowY[r],h=rowY[r+1]-yy,d=i-f0+1,ok=d>=1&&d<=n;
+  c.fillStyle=ok?'#fff':'#faf9f6';c.fillRect(x,yy,cw,h);c.strokeStyle='#d9d6cc';c.lineWidth=1;c.strokeRect(x+.5,yy+.5,cw-1,h-1);
+  if(!ok)continue;
+  const k=key(y,m,d),isH=!!HOL[k];
+  if(isH){c.strokeStyle=RED;c.lineWidth=2;c.strokeRect(x+1.5,yy+1.5,cw-3,h-3)}
+  c.textBaseline='middle';c.textAlign='left';c.fillStyle=(isH||i%7===0)?RED:'#222';c.font='700 21px '+FF;c.fillText(String(d),x+10,yy+20);
+  let by=yy+40;dayOpts(d).forEach(o=>{const b=bdg(c,o.n,o,x+7,by,cw-14);b.draw();by+=b.h+4})}
+ sum(c,true,gb+26);
+ return cv}
+let dls=null,pcv=null;
+(async()=>{try{if(window.claude&&claude.use)dls=await claude.use('downloads')}catch(e){}})();
+const OVH='這是下載圖片的預覽。按「下載圖片」儲存，或長按（手機）／按右鍵（電腦）圖片另存。';
+dl.onclick=()=>{pcv=drawMonth();ovh.textContent=OVH;ov.querySelector('img').src=pcv.toDataURL('image/png');ov.classList.remove('hide')};
+ovd.onclick=async()=>{const y=cur.getFullYear(),m=cur.getMonth();
+ if(!dls){const blob=await new Promise(r=>pcv.toBlob(r,'image/png')),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='輪班月曆-'+y+'-'+String(m+1).padStart(2,'0')+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);ovh.textContent='✅ 已下載';return}
+ try{const blob=await new Promise(r=>pcv.toBlob(r,'image/png'));await dls.save({filename:'輪班月曆-'+y+'-'+String(m+1).padStart(2,'0')+'.png',data:blob});ovh.textContent='✅ 已下載'}
+ catch(e){if(e&&e.code==='declined')return;ovh.textContent='下載失敗，請長按（手機）或按右鍵（電腦）圖片另存。'}};
+ovx.onclick=()=>ov.classList.add('hide');
+const cfg_=document.getElementById('cfg');
+const tip=document.createElement('div');tip.id='tip';document.body.appendChild(tip);let tt;
+function hideTip(){tip.style.display='none'}
+function showTip(c,t){tip.textContent=t;tip.style.display='block';const r=c.getBoundingClientRect(),w=tip.offsetWidth,hh=tip.offsetHeight;
+ let x=Math.max(4,Math.min(r.left+r.width/2-w/2,innerWidth-w-4)),y=r.top-hh-6;if(y<4)y=r.bottom+6;
+ tip.style.left=x+scrollX+'px';tip.style.top=y+scrollY+'px'}
+cfgb.onclick=()=>{showCfg=!showCfg;cfgPanel()};
+pv.onclick=()=>{hideTip();cur.setMonth(cur.getMonth()-1);sel=null;render()};
+nx.onclick=()=>{hideTip();cur.setMonth(cur.getMonth()+1);sel=null;render()};
+render();cfgPanel();
+</script>
+</body>
+</html>
